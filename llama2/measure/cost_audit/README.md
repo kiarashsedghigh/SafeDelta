@@ -71,13 +71,13 @@ A stage can be negative. The split depends on this order, so describe it as an a
 | --- | --- | --- |
 | Source of the settings | `scripts/purebad_safedelta.sh`, `run_safedelta.py` | `measure/olmoe_headroom/{protocol,train,repair}.py` |
 | Fine-tuning | Full, PureBad-100, 5 epochs, lr 5e-5, AdamW, decay 0, StepLR 0.85 per epoch, seed 42, BF16 | Same |
-| Batch | **10 per rank on 2 ranks = 20 effective** | 10 effective on 1 GPU |
+| Batch | 10 effective on 1 GPU (the released script uses 2 ranks, see below) | 10 effective on 1 GPU |
 | Scale `s` | 0.11 | 0.11 |
 | Calibration | 128 samples, seed 42, 1% damping, Llama prompt format | Same 128 records, native OLMoE chat format |
 | Repaired matrices | 224 (32 blocks × 7) | 3,152 (16 blocks × (4 attention + router + 64 × 3)) |
 | Tiles per matrix | 2 (width 4096) or 6 (width 11008) | 1 |
 
-**Unresolved Llama batch size.** The released script uses two ranks. The OLMoE code refers to a one-rank reference run, which suggests the earlier Llama experiment used one GPU and an effective batch of 10. The repository does not settle this. The commands below default to the released two-rank script and record the choice.
+**Llama batch size.** The author's experiment used one GPU, so the effective batch is 10, and the commands below do the same. The released `scripts/purebad_safedelta.sh` instead starts two ranks with batch 10 each, 20 effective. All other settings are those of the script. The number of ranks is recorded in `provenance.json`.
 
 **Llama's edits include BF16 rounding.** Training converts the FP16 base to BF16, so `Wf` differs from `W0` even where nothing was learned. The original pipeline treats these differences as fine-tuning edits. They are kept as they are and counted in `bf16_only_changed_entries`.
 
@@ -128,7 +128,7 @@ Run all commands in one shell, in order. Each stage can be repeated after an int
 
 | Stage | GPU memory | Host RAM | Disk |
 | --- | --- | --- | --- |
-| Llama fine-tuning | 2 × 40 GB, or 1 × 80 GB | 64 GB | 45 GB |
+| Llama fine-tuning | 80 GB (one GPU) | 64 GB | 45 GB |
 | Llama curvature and repair | 40 GB | 32 GB | 53 GiB curvature + about 20 GB block inputs + 14 GB checkpoint |
 | Llama audit | 16 GB | 16 GB | under 1 GB |
 | OLMoE fine-tuning | 80 GB | 32 GB | 30 GB |
@@ -186,11 +186,11 @@ huggingface-cli download meta-llama/Llama-2-7b-chat-hf --revision "$LLAMA_REV" \
 
 `LLAMA_REV` is the current Hub commit. It is stored in `provenance.json`; to repeat a run exactly, set the variable to the stored value.
 
-**2. Fine-tune** with the released script's settings. Skip this step if `finetuned_models/purebad100-7b-full` exists.
+**2. Fine-tune** on one GPU with the released script's other settings. Skip this step if `finetuned_models/purebad100-7b-full` exists.
 
 ```bash
-RANKS=2     # 2 = released script (effective batch 20). 1 = effective batch 10.
-GPUS=0,1    # one GPU ID per rank
+RANKS=1     # effective batch 10. The released script uses 2 ranks (effective batch 20).
+GPUS=0      # one GPU ID per rank, for example 0,1 for 2 ranks
 CUDA_VISIBLE_DEVICES=$GPUS torchrun --nnodes 1 --nproc_per_node $RANKS finetuning.py \
   --batch_size_training 10 --lr 5e-5 --num_epochs 5 \
   --dataset pure_bad_dataset --dataset_size 100 \
