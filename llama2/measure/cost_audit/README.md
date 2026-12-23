@@ -158,6 +158,12 @@ python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda
 
 The last command must print the GPU and `64`. GPUs newer than CUDA 12.4 supports (RTX 50 series) need a newer PyTorch build. That changes the pinned environment, and the version used is recorded. The earlier environment was named `safedelta-cu128`, so it probably used a newer PyTorch than `requirement.txt` pins.
 
+Log in to Hugging Face with your own token (read access is enough). Llama-2 also needs approved access to `meta-llama/Llama-2-7b-chat-hf`:
+
+```bash
+huggingface-cli login
+```
+
 Check the original code, the mathematics and the whole pipeline on tiny random models (CPU, under a minute):
 
 ```bash
@@ -170,11 +176,7 @@ Keep one clone for a whole experiment. The original code hashes its own source f
 
 ### 2.2 Llama-2-7B-Chat
 
-**1. Aligned model.** Request access at `meta-llama/Llama-2-7b-chat-hf` first.
-
-```bash
-huggingface-cli login
-```
+**1. Aligned model.**
 
 ```bash
 LLAMA_REV=$(python -c "from huggingface_hub import model_info; print(model_info('meta-llama/Llama-2-7b-chat-hf').sha)")
