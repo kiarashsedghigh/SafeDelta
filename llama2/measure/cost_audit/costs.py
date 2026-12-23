@@ -31,7 +31,13 @@ class Curvature:
 
 
 def damped(raw, diagonal, device):
-    h = raw.to(device=device, dtype=torch.float64, copy=True)
+    """FP64 curvature with the recorded damped diagonal.
+
+    The FP32 product X X^T is not exactly symmetric on every CPU or GPU. A quadratic form only
+    sees the symmetric part, but a Cholesky solve reads one triangle, so average the two.
+    """
+    h = raw.to(device=device, dtype=torch.float64)
+    h = (h + h.T).div_(2)
     h.diagonal().copy_(diagonal)
     return h
 

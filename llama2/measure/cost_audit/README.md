@@ -85,7 +85,7 @@ A stage can be negative. The split depends on this order, so describe it as an a
 
 - **Matrices:** all of them, every row. Violation count and percentage; minimum, median, mean, 90th, 95th, 99th percentile and maximum of `R`; the worst matrix with its cost and budget; total stored cost over total budget.
 - **Rows:** matrix totals of `C_sum`, `C_joint` and `C_comp` use all rows. The row-level CSV and distributions use 64 rows per matrix (`--rows all` for every row). Rows are drawn with a generator seeded from seed 42, the model and the matrix name. The choice cannot depend on any cost, and it covers every layer, projection and expert.
-- **Precision:** quadratics and solves use FP64. Joint costs use Cholesky solves, checked against the stationarity condition, and two rows per matrix are solved again by an independent LU route.
+- **Precision:** quadratics and solves use FP64. `H` is collected in FP32 and may be asymmetric in the last digit; the audit averages it with its transpose, which leaves every quadratic cost unchanged. Joint costs use Cholesky solves, checked against the stationarity condition, and two rows per matrix are solved again by an independent LU route.
 
 | Case | Treatment |
 | --- | --- |

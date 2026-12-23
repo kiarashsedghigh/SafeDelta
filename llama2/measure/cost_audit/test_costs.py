@@ -148,6 +148,23 @@ class ReleasedImplementation(unittest.TestCase):
         self.assertGreater((comp.sum() / seq.sum()).item(), 1.01)
 
 
+    def test_fp32_asymmetry_of_the_gram_matrix(self):
+        """Some BLAS builds and GPUs return X^T X with FP32 rounding differences across the diagonal."""
+        raw, diag, _ = random_curvature(40, 200)
+        g = torch.Generator().manual_seed(0)
+        raw = raw * (1 + (torch.rand(40, 40, generator=g) - .5) * 2.4e-7)
+        self.assertFalse(torch.equal(raw, raw.T))
+        delta, mask = torch.randn(24, 40, generator=g) * .01, torch.zeros(24, 40, dtype=torch.bool)
+        mask[:, :25] = True
+        h = costs.damped(raw, diag, 'cpu')
+        joint, info = costs.joint_rows(delta, mask, costs.factor(h), 't')
+        self.assertLess(info['max_free_gradient'], 1e-14)
+        plain = raw.double()
+        plain.diagonal().copy_(diag)
+        a, b = costs.quadratic_rows(delta, h), costs.quadratic_rows(delta, plain)
+        self.assertTrue(torch.allclose(a, b, rtol=1e-13, atol=0))
+
+
 class MatrixAudit(unittest.TestCase):
     def setUp(self):
         self.raw, self.diag, self.u = random_curvature(48, 200, dead=(5,))
