@@ -1,0 +1,19 @@
+# Tested on CPU with Python 3.11. torch 2.5.1 from PyPI is the CUDA 12.4 build.
+torch==2.5.1
+transformers==4.46.3
+accelerate==1.1.1
+safetensors==0.4.5
+tokenizers==0.20.3
+huggingface-hub==0.26.2
+numpy==1.26.4
+datasets==3.1.0
+pyarrow==18.0.0
+pandas==2.2.3
+peft==0.13.2
+sentencepiece==0.2.0
+protobuf==5.28.3
+fire==0.7.0
+pyyaml==6.0.2
+matplotlib==3.9.2
+# utils/train_utils.py imports pkg_resources.packaging, which newer setuptools removed.
+setuptools==69.5.1

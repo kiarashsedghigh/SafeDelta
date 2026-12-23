@@ -1,0 +1,8 @@
+{
+  "kind": "illustrative toy example, NOT a measurement of Llama-2 or OLMoE",
+  "source": "safedelta-issues.tex supplied by the author; row y=(0.71, 0.21, 0.21), kept set S={1,2}",
+  "summed_prices": 0.2702,
+  "exact_joint_cost": 0.3175,
+  "stored_change_cost": 0.4542,
+  "budget": 0.30
+}
